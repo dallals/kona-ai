@@ -29,6 +29,7 @@ The app is distributed in compiled form.
   - [Notebooks](#notebooks)
   - [Workflows](#workflows)
   - [Triggers and watchers](#triggers-and-watchers)
+  - [Coding](#coding)
   - [Connectors](#connectors)
   - [Settings](#settings)
 - [What's included](#whats-included)
@@ -182,12 +183,13 @@ KonaClaw's tabs run along the top of the window. The ones you'll use most:
 | **Subagents** | Small specialists Kona can hand work to. |
 | **Workflows** | Multi-step jobs, like the morning brief. |
 | **Reminders** | Reminders you've set with Kona. |
+| **Code** | Have Kona read, write and test code in a project folder. |
 | **Connectors** | Telegram, and your Claude or Gemini key. (Email doesn't need a connector.) |
 | **Settings** | Turn features on or off and change how KonaClaw looks. |
 | **Learn** | Short lessons on how AI works and how to use it well. |
 
 You'll also see **Agents**, **Models**, **Engine**, **Permissions**, **Audit**,
-**Activity**, **Automations**, **Triggers**, **Watchers** and **Code**. Several are covered
+**Activity**, **Automations**, **Triggers** and **Watchers**. Several are covered
 below. To hide tabs you don't use, open **Settings → Appearance → Tab order &
 visibility**.
 
@@ -394,6 +396,82 @@ one:
    tab.
 
 The **Automations** tab lists your triggers, schedules and other automations in one place.
+
+### Coding
+
+The **Code** tab is a workspace where Kona reads, writes and tests code in a project folder
+on your Mac. Kona works only inside the folder you open, and every change it makes is listed
+so you can check it or undo it.
+
+**First, allow your projects folder.** For safety, Kona only runs terminal commands (tests,
+builds, installs) inside folders you've allowed, and out of the box that's just
+`~/KonaClaw`. If your code lives somewhere else, such as `~/Projects`:
+
+1. Open **Settings → Permissions → Allowed folders**.
+2. Add the folder. Adding a parent folder such as `~/Projects` covers every project inside
+   it. It applies right away.
+
+If you skip this, Kona can still read and edit files there, but a yellow banner warns that
+terminal commands and **Check** will be refused.
+
+**To start a coding session:**
+
+1. Open the **Code** tab.
+2. Under **Open a project**, type the folder's path or click **Browse…**, then click
+   **Open**. Pick the project's top folder. KonaClaw uses git to track changes, so if the
+   folder isn't a git repository yet, it shows **Not a git repo — Initialize?**. Click
+   **Initialize** to set one up.
+3. Type what you want in the message box. Type `@` to point Kona at a specific file.
+
+Things to try:
+
+- "Explain how this project is organized."
+- "Why does `npm test` fail? Fix it."
+- "Add a dark-mode switch to the settings page."
+- "Write a Python script that renames the photos in this folder by date."
+
+**What you'll see while Kona works.** The panel above the message box shows what Kona is
+doing right now, such as editing a file or running a command. On the right, **Changes**
+lists every file Kona has touched; click one to see exactly what changed. The **Files**
+list shows the whole project; click a file to read it. Files ending in `.py`, `.js`, `.mjs` or
+`.sh` get a **▶** button to run them, and `.html` files get a **Preview**. Output appears in
+the run panel at the bottom.
+
+**The buttons at the top of a session:**
+
+| Button | What it does |
+|---|---|
+| Model | Pick the model for this session. Qwen4 is the best coder in the catalog if your Mac has room for it. |
+| Thinking | Appears for models that can think. Higher is more careful on tricky bugs, but slower. |
+| **Plan first** | When on, Kona reads the project and proposes a plan without changing anything. Click **Approve plan** to let it carry the plan out. Good for bigger changes. |
+| **Auto-approve** | When off, Kona asks before running terminal commands that could change things, such as installs. Turn it on to let Kona work without stopping, for example while you step away. It applies to this session only. |
+
+**Checking and undoing work.** In the **Changes** panel:
+
+- **Check** runs your project's tests. The first time, it asks for the test command, such
+  as `npm test` or `pytest`; click **✎** to change it later. The result shows next to the
+  button, and Kona sees it too.
+- **Undo last turn** puts back every file Kona edited in its last reply. It doesn't undo
+  terminal commands.
+- **Revert** (or **Delete**, for a file Kona created) undoes one file. **Revert all**
+  undoes everything in the session. Both ask first, and neither can be undone.
+- **Commit…** drafts a message asking Kona to save the session's changes as a git commit.
+  Kona commits only the files it changed in this session.
+
+**Tips:**
+
+- **Give Kona standing instructions.** Put a file named `KONA.md` in the project's top
+  folder with notes such as "Use TypeScript" or "Run `make test` to test". Kona reads it at
+  the start of every session. (`AGENTS.md` and `CLAUDE.md` work too.)
+- **Docs lookup.** Kona can search the web for library documentation while coding. To turn
+  that off, open **Settings → Features → Docs lookup in Code sessions**.
+- **Build a skill with Kona.** Open your skills folder, `~/KonaClaw/skills`, as the
+  project (click **Initialize** if asked). The session starts with **Plan first** on, so
+  describe the skill you want, read the plan, and click **Approve plan**. The new skill
+  appears in the **Skills** tab.
+- **Leaving a session** doesn't lose anything. Click the back arrow to see your recent
+  sessions and pick one up later. The **✕** next to a session deletes its chat history and
+  change tracking; your files stay as they are.
 
 ### Connectors
 
