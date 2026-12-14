@@ -10,7 +10,9 @@
 #   --name NAME     what Kona should call you (--name "" to skip the question)
 #   --model ID      the model to download, instead of choosing from a list
 #   --yes           accept the recommended model without asking
-#   --no-open       don't open KonaClaw at the end
+#   --chrome-extension  also set up the KonaClaw Chrome extension (also works
+#                   on an installed KonaClaw)
+#   --no-open       don't open KonaClaw (or Finder) at the end
 #
 # What it does: checks this Mac, downloads the app (every piece is checked
 # against a published SHA-256 checksum), swaps it into ~/Applications/KonaClaw.app
@@ -82,7 +84,10 @@ Options:
   --name NAME     what Kona should call you (--name "" to skip the question)
   --model ID      the model to download, instead of choosing from a list
   --yes           accept the recommended model without asking
-  --no-open       don't open KonaClaw at the end
+  --chrome-extension
+                  also set up the KonaClaw Chrome extension (also works on an
+                  installed KonaClaw)
+  --no-open       don't open KonaClaw (or Finder) at the end
 EOF
 }
 
@@ -223,6 +228,19 @@ friend_setup() {
 	PYTHONPATH="$APP/Contents/Resources/supervisor-runtime/site-packages" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONPYCACHEPREFIX="$HOME/Library/Caches/KonaClaw/pycache" "$APP/Contents/Resources/supervisor-runtime/python/bin/python3.12" -c 'from kc_supervisor.friend_setup.cli import main; main()' "$@" </dev/null
 }
 
+# chrome_arg <the subcommand's --help text>: with --chrome-extension, pass it
+# on when this app's setup helper knows it (an older one, 0.3.0, rejects it).
+CHROME_OLD_MSG="This KonaClaw version can't set up the Chrome extension yet; run the install command again after updating."
+CHROME_ARG=""
+chrome_arg() {
+	CHROME_ARG=""
+	[ "$CHROME" = 1 ] || return 0
+	case "$1" in
+	*--chrome-extension*) CHROME_ARG=--chrome-extension ;;
+	*) printf 'KonaClaw: %s\n' "$CHROME_OLD_MSG" >&2 ;;
+	esac
+}
+
 run_step() { # run_step <subcommand> [args...]
 	local rc=0
 	friend_setup "$@" || rc=$?
@@ -242,6 +260,10 @@ do_uninstall() {
 		say "Removed $APP."
 	else
 		say "KonaClaw.app is not installed."
+	fi
+	# Chrome keeps its own record of an unpacked extension.
+	if [ -d "$DATA/chrome-extension" ]; then
+		say "If you added the KonaClaw extension to Chrome, remove it there too: go to chrome://extensions and click Remove on KonaClaw."
 	fi
 	if [ ! -e "$DATA" ] && [ ! -e "$ENV_FILE" ]; then
 		say "KonaClaw is uninstalled."
@@ -290,6 +312,7 @@ main() {
 	NAME_SET=0
 	MODEL=""
 	YES=0
+	CHROME=0
 	OPEN=1
 	while [ $# -gt 0 ]; do
 		case "$1" in
@@ -316,6 +339,7 @@ main() {
 			[ -n "$MODEL" ] || die "--model needs a model id, for example --model <id>."
 			;;
 		--yes | -y) YES=1 ;;
+		--chrome-extension) CHROME=1 ;;
 		--no-open) OPEN=0 ;;
 		-h | --help)
 			usage
@@ -418,16 +442,24 @@ main() {
 		fi
 	fi
 
-	local installed
+	local installed up_to_date=0
 	installed="$(installed_version)"
 	if [ "$installed" = "$version" ]; then
-		if [ "$UPDATE" = 1 ]; then
-			say "KonaClaw is up to date."
-			# The banner quit the app to run this: open it again.
-			if [ "$OPEN" = 1 ]; then open "$APP" || say "Open KonaClaw from $APPS_DIR."; fi
-			return 0
+		# --update on a set-up install still runs the setup helper's update
+		# (it downloads nothing once everything is there): "click Update again"
+		# after a failed vision download must retry it, and the app is already
+		# this version. --chrome-extension has work to do too.
+		if [ "$UPDATE" = 1 ] && [ "$CHROME" = 0 ]; then
+			up_to_date=1
+			if [ "$set_up" = 0 ]; then
+				say "KonaClaw is up to date."
+				# The banner quit the app to run this: open it again.
+				if [ "$OPEN" = 1 ]; then open "$APP" || say "Open KonaClaw from $APPS_DIR."; fi
+				return 0
+			fi
+		else
+			say "KonaClaw $version is already installed; checking your setup."
 		fi
-		say "KonaClaw $version is already installed; checking your setup."
 	else
 		install_app "$version" "$download_bytes" "$installed_bytes" "$installed"
 	fi
@@ -440,21 +472,51 @@ main() {
 	if [ "$YES" = 1 ]; then picker+=(--yes); fi
 	if [ -n "${KC_INSTALL_FAKE_RAM_GB:-}" ]; then picker+=(--ram-gb "$KC_INSTALL_FAKE_RAM_GB"); fi
 	local common=(--app "$APP" --home "$DATA" --env-file "$ENV_FILE")
+	# Finder opens at the Chrome extension's folder when the setup helper
+	# printed its steps: this run passed --chrome-extension, or the folder is
+	# new (a "y" to setup's question). An update only refreshes an existing one.
+	local ext_dir="$DATA/chrome-extension" ext_new=0 open_ext=0
+	[ -d "$ext_dir" ] || ext_new=1
 	if [ "$set_up" = 1 ]; then
-		run_step update "${common[@]}"
+		# The catalog lets update add the vision model to an install that has
+		# none. An older app's update (0.3.0) rejects these flags, and it is the
+		# one that runs when this version isn't published yet: ask it first.
+		local upd=() upd_help
+		upd_help="$(friend_setup update --help 2>/dev/null || true)"
+		case "$upd_help" in
+		*--catalog-url*)
+			upd=(--catalog-url "$RAW_URL/catalog.json")
+			if [ -n "${KC_INSTALL_FAKE_RAM_GB:-}" ]; then upd+=(--ram-gb "$KC_INSTALL_FAKE_RAM_GB"); fi
+			;;
+		esac
+		chrome_arg "$upd_help"
+		if [ -n "$CHROME_ARG" ]; then upd+=("$CHROME_ARG"); fi
+		run_step update "${common[@]}" ${upd[@]+"${upd[@]}"}
 		if [ "$PICK" = 1 ]; then run_step pick-model "${common[@]}" "${picker[@]}"; fi
 	else
 		extra=()
 		if [ "$NAME_SET" = 1 ]; then extra=(--name "$NAME"); fi
+		if [ "$CHROME" = 1 ]; then
+			chrome_arg "$(friend_setup setup --help 2>/dev/null || true)"
+			if [ -n "$CHROME_ARG" ]; then extra+=("$CHROME_ARG"); fi
+		fi
 		run_step setup "${common[@]}" "${picker[@]}" ${extra[@]+"${extra[@]}"}
 	fi
+	if [ -d "$ext_dir" ] && { [ -n "$CHROME_ARG" ] || [ "$ext_new" = 1 ]; }; then open_ext=1; fi
 
 	# 12. Open the app. Any download leftovers are no longer needed.
 	step "finishing up" "KonaClaw is installed and set up; open it from $APPS_DIR."
 	rm -rf "$DL_ROOT"
+	if [ "$up_to_date" = 1 ]; then
+		say "KonaClaw is up to date."
+		# The banner quit the app to run this: open it again.
+		if [ "$OPEN" = 1 ]; then open "$APP" || say "Open KonaClaw from $APPS_DIR."; fi
+		return 0
+	fi
 	if [ "$OPEN" = 1 ]; then
 		say "KonaClaw is ready. Opening it now (it's in the Applications folder inside your home folder)."
 		open "$APP" || say "Open KonaClaw from $APPS_DIR."
+		if [ "$open_ext" = 1 ]; then open "$ext_dir" || say "The Chrome extension's folder is $ext_dir."; fi
 	else
 		say "KonaClaw is ready: $APP"
 	fi
