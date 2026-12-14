@@ -2,9 +2,6 @@
 
 **A private AI assistant that runs entirely on your Mac.**
 
-> **Coming soon.** The installer isn't published yet. The steps below describe how it
-> will work when the first release is available.
-
 KonaClaw puts an assistant called **Kona** on your Mac. Kona chats with you, searches the
 web, reads your calendar, reminders, notes and mail, keeps a memory of what matters to you,
 and runs small helpers (subagents) and multi-step workflows for you. The AI model runs
@@ -42,7 +39,7 @@ The app is distributed in compiled form.
 | **macOS** | macOS 15 Sequoia or newer. |
 | **Memory (RAM)** | 16 GB minimum. More memory lets you run larger, smarter models. |
 | **Disk space** | About 4 GB for the app, plus the model you choose. The installer shows the total before it downloads anything. |
-| **Internet** | Needed to install and update, and for web search. Chatting itself runs offline. |
+| **Internet** | Needed to install and update, and for web search. Chatting with your local model runs offline. |
 | **Admin rights** | Not needed. Everything installs into your own user folder. |
 
 You do **not** need Homebrew, Xcode, Python, Node or any developer tools.
@@ -94,14 +91,15 @@ anything fails, and you can safely run it again.
 ## Choosing a model
 
 The installer reads how much memory your Mac has and **only lists models that fit**. Each
-entry shows its download size, and one is marked **recommended** for your Mac.
+entry shows its download size (for example "5.9 GB download (incl. memory model)"), and
+one is marked **recommended** for your Mac.
 
 - **"Optimized for KonaClaw"** models are tuned and tested for KonaClaw's engine. Pick one
   of these when it's offered.
 - Other models in the list are standard community builds. They were also tested to load
   and to use Kona's tools on the bundled engine.
-- Every install also downloads a small **embedding model**. Kona's memory and notebooks
-  need it. Its size is already counted in the numbers you see.
+- Every install also downloads a small **memory model** (an embedding model). Kona's
+  memory and notebooks need it. Its size is already counted in the numbers you see.
 
 As a rule of thumb, more memory means a bigger model, and a bigger model gives better
 answers and handles longer tasks. You can switch models later:
@@ -161,7 +159,8 @@ You can change any of these later in **System Settings → Privacy & Security**.
 
 ## Optional setup
 
-Everything below lives in **Settings** inside the app. You don't need Terminal for any of it.
+Everything below is done on your Mac, in the Mail app or in KonaClaw's **Connectors** tab.
+You don't need Terminal for any of it.
 
 ### Email (through Apple Mail)
 
@@ -179,16 +178,33 @@ Kona never asks for your email password.
 
 1. In Telegram, message **@BotFather**, send `/newbot` and follow the steps. BotFather
    gives you a **bot token**.
-2. In KonaClaw, open **Settings → Telegram** and paste the token.
-3. Send your new bot any message from your phone to link your chat.
+2. Find your Telegram **chat ID**, the number that identifies your chat with the bot. One
+   way: message **@userinfobot** in Telegram; it replies with your ID.
+3. In KonaClaw, open the **Connectors** tab and choose **Telegram**:
+   - paste the token into **Bot token** and save it;
+   - type your chat ID under **Allowed chat IDs** and click **Add**.
+
+   When it's working, the panel shows "Updater polling api.telegram.org".
+4. Send your bot a message from your phone. Kona answers only the chats in **Allowed chat
+   IDs** and ignores everyone else.
 
 Your token is stored encrypted in your Mac's keychain-protected secrets store.
 
-### Engine (advanced)
+### Use Claude or Gemini (your own API key)
 
-KonaClaw ships with a built-in, tested copy of its AI engine. In **Settings → Engine** you
-can point KonaClaw at your own engine install instead. Untested engine versions may
-misbehave. One click switches back to **Built-in (recommended)**.
+Kona runs on the local model you installed. If you have your own **Claude (Anthropic)** or
+**Gemini (Google)** API key, you can also chat with those models:
+
+1. In KonaClaw, open the **Connectors** tab and paste your key into the **Anthropic** or
+   **Gemini** panel. The key is stored encrypted on your Mac; it is never typed into
+   Terminal or the installer.
+2. In a chat, pick a `claude-*` or `gemini-*` model from the model menu. That chat now
+   uses the cloud model; other chats keep using your local model.
+
+Your local model stays installed either way. Kona's memory and conversation summaries
+always run on it, and you can switch a chat back to it at any time, including when you're
+offline. Conversations with a Claude or Gemini model are sent to that provider (see
+[Privacy](#privacy)).
 
 ---
 
@@ -244,13 +260,15 @@ be large, so it offers to keep them in case you reinstall.
 ## Privacy
 
 - **The AI runs on your Mac.** Your conversations, memory and documents are processed
-  locally and are not sent to any cloud AI service.
+  locally and stay on your Mac unless you choose a Claude or Gemini model; those
+  conversations go to that provider. Memory and summaries always stay local.
 - **What does use the internet:**
   - web searches and page reads you or Kona start;
   - Telegram messages, if you set Telegram up;
+  - chats where you picked a Claude or Gemini model, which go to that provider;
   - the daily update check, which downloads a small version file and sends nothing about you;
   - installing, updating and downloading models.
-- **Secrets** such as your Telegram token are encrypted with a key kept in your login
+- **Secrets** such as your Telegram token and API keys are encrypted with a key kept in your login
   keychain.
 - **No accounts, no analytics, no telemetry.**
 
@@ -290,10 +308,15 @@ of `~/Library/Logs/KonaClaw/supervisor.log` to whoever shared KonaClaw with you.
 No. KonaClaw is free for personal, noncommercial use (see [License](#license)).
 
 **Does it need an internet connection to chat?**
-No. Chat runs on your Mac. Web search, Telegram and updates need a connection.
+Not with your local model: it runs on your Mac. Chats with a Claude or Gemini model need a
+connection, and so do web search, Telegram and updates.
 
-**Can I use a cloud model such as ChatGPT or Claude instead?**
-Not in this version. KonaClaw is set up for local models.
+**Can I use Claude or Gemini?**
+Yes, with your own API key. Paste it into the **Connectors** tab, then pick a `claude-*`
+or `gemini-*` model in a chat (see
+[Use Claude or Gemini](#use-claude-or-gemini-your-own-api-key)). Those chats are sent to
+that provider and billed to your key. A local model stays installed for memory, summaries
+and offline chats. Other cloud services, such as ChatGPT, are not supported.
 
 **Will it slow down my Mac?**
 The model uses memory and the GPU while Kona is thinking. The installer only offers models

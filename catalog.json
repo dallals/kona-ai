@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "embedding": {
+    "id": "embeddinggemma-2-oQ8e",
+    "display_name": "EmbeddingGemma 2 (memory and search)",
+    "hf_repo": "Jundot/embeddinggemma-2-oQ8e",
+    "revision": "6ebe901adee45b7244b91943f59228c7912bb1e6",
+    "size_bytes": 1270753786,
+    "min_ram_gb": 0,
+    "recommended": false,
+    "optimized": false,
+    "capabilities": [
+      "embeddings"
+    ],
+    "allow_patterns": [
+      "*.json",
+      "*.safetensors",
+      "*.jinja",
+      "*.model",
+      "*.txt"
+    ],
+    "dim": 768
+  },
+  "models": [
+    {
+      "id": "gemma-4-E4B-it-oQ4e-mtp",
+      "display_name": "Gemma 4 E4B (small, fast)",
+      "hf_repo": "Jundot/gemma-4-E4B-it-oQ4e-mtp",
+      "revision": "76b86a0d9b229d46e97c42f13f4f6319fb3aafb0",
+      "size_bytes": 5618455193,
+      "min_ram_gb": 16,
+      "recommended": true,
+      "optimized": false,
+      "capabilities": [
+        "chat",
+        "tools"
+      ],
+      "allow_patterns": [
+        "*.json",
+        "*.safetensors",
+        "*.jinja",
+        "*.model",
+        "*.txt"
+      ]
+    },
+    {
+      "id": "gemma-4-12B-it-mxfp8",
+      "display_name": "Gemma 4 12B (balanced)",
+      "hf_repo": "mlx-community/gemma-4-12B-it-mxfp8",
+      "revision": "0616007488705b62892b53685ccebb3ce84020dd",
+      "size_bytes": 12375010272,
+      "min_ram_gb": 24,
+      "recommended": true,
+      "optimized": false,
+      "capabilities": [
+        "chat",
+        "tools"
+      ],
+      "allow_patterns": [
+        "*.json",
+        "*.safetensors",
+        "*.jinja",
+        "*.model",
+        "*.txt"
+      ]
+    },
+    {
+      "id": "gemma-4-26B-A4B-it-oQ4e-mtp",
+      "display_name": "Gemma 4 26B-A4B (smart and quick)",
+      "hf_repo": "Jundot/gemma-4-26B-A4B-it-oQ4e-mtp",
+      "revision": "de92aa8114df6a2c980ecdf2100dcfe958d5396e",
+      "size_bytes": 17139829896,
+      "min_ram_gb": 48,
+      "recommended": true,
+      "optimized": false,
+      "capabilities": [
+        "chat",
+        "tools"
+      ],
+      "allow_patterns": [
+        "*.json",
+        "*.safetensors",
+        "*.jinja",
+        "*.model",
+        "*.txt"
+      ]
+    }
+  ]
+}
