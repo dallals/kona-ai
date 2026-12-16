@@ -802,8 +802,26 @@ and offline chats. Other cloud services, such as ChatGPT, are not supported.
 The model uses memory and the GPU while Kona is thinking. The installer only offers models
 that fit your Mac. Quit KonaClaw when you need all your memory for something else.
 
+**What runs the models?**
+[oMLX](https://github.com/jundot/omlx), an MLX-based engine for Apple Silicon. KonaClaw ships
+a pinned version of it and updates it only together with KonaClaw releases.
+
+**How can I check that my data stays on my Mac?**
+KonaClaw and its AI engine accept connections only from your own Mac (`127.0.0.1`), so
+other computers can't reach them. To see this, run the following in Terminal while
+KonaClaw is open; both lines should show `127.0.0.1`:
+
+```bash
+lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(8765|8901)'
+```
+
+To watch everything KonaClaw sends out, use a network monitor such as LuLu (free) or
+Little Snitch. You'll see connections only to GitHub (install and updates), Hugging Face
+(model downloads), the search service and the pages you or Kona read, and Anthropic,
+Google or Telegram if you set those up.
+
 **Is the source code available?**
-No. KonaClaw is distributed as a compiled app.
+No. The app is distributed compiled.
 
 ---
 
