@@ -8,8 +8,11 @@ memory of what matters to you, and runs small helpers (subagents) and multi-step
 for you. The AI model runs **locally on your Mac's chip**. Your conversations stay on your
 computer.
 
+![KonaClaw chatting with a local Qwen model on a Mac](docs/screenshot.png)
+
 This repository holds the installer, release downloads and model catalog for KonaClaw.
-The app is distributed in compiled form.
+The app is distributed in compiled form and is free for personal, noncommercial use
+(see [License](#license)). It runs on Apple Silicon Macs only.
 
 ---
 
