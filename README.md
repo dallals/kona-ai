@@ -812,7 +812,7 @@ No. KonaClaw is distributed as a compiled app.
 KonaClaw is licensed under the
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
 You may use it for personal and other noncommercial purposes. See `LICENSE` in this
-repository for the full terms. More at [konaclaw.ai](https://konaclaw.ai).
+repository for the full terms.
 
 Downloaded models carry their own licenses (for example Apache-2.0 for Qwen models and the
 Gemma Terms of Use for Gemma models). Each model's license is on its download page.
