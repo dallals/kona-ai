@@ -24,6 +24,10 @@ set -euo pipefail
 RAW_URL="${KC_INSTALL_RAW_URL:-https://raw.githubusercontent.com/dallals/kona-ai/main}"
 RELEASE_URL="${KC_INSTALL_RELEASE_URL:-https://github.com/dallals/kona-ai/releases/download}"
 
+# Oldest macOS the app runs on: the engine's MLX libraries need 26.2. Must
+# match FRIEND_MIN_MACOS in scripts/friend-edition/bundle_steps.sh.
+MIN_MACOS_MAJOR=26
+MIN_MACOS_MINOR=2
 GUARD_MSG="This Mac has a KonaClaw developer setup; the friend installer will not touch it."
 NO_TTY_MSG="No terminal is available to ask questions. Run the installer from Terminal, or pass the answers as flags after 'bash -s --': --name \"Your Name\" (or --name \"\"), --model <id>, or --yes to accept the recommended model."
 GiB=1073741824
@@ -376,15 +380,23 @@ main() {
 		return 0
 	fi
 
-	# 2. Preflight: Apple Silicon and macOS 15 or newer.
+	# 2. Preflight: Apple Silicon and macOS 26.2 or newer (the engine's MLX
+	#    libraries are built for 26.2; kc-app/build.sh checks the bundle).
 	step "checking this Mac" "$UNCHANGED"
-	local arm macos major
+	local arm macos major minor rest
 	arm="${KC_INSTALL_FAKE_ARCH64:-$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)}"
 	[ "$arm" = 1 ] || die "This Mac isn't supported: KonaClaw needs a Mac with Apple Silicon (M1 or newer)."
 	macos="${KC_INSTALL_FAKE_MACOS:-$(sw_vers -productVersion 2>/dev/null || echo 0)}"
 	major="${macos%%.*}"
+	rest="${macos#"$major"}"
+	rest="${rest#.}"
+	minor="${rest%%.*}"
 	case "$major" in '' | *[!0-9]*) major=0 ;; esac
-	[ "$major" -ge 15 ] || die "This Mac isn't supported: KonaClaw needs macOS 15 or newer, and this Mac has macOS $macos. Update macOS in System Settings > General > Software Update, then run this again."
+	case "$minor" in '' | *[!0-9]*) minor=0 ;; esac
+	if [ "$major" -lt "$MIN_MACOS_MAJOR" ] \
+		|| { [ "$major" -eq "$MIN_MACOS_MAJOR" ] && [ "$minor" -lt "$MIN_MACOS_MINOR" ]; }; then
+		die "This Mac isn't supported: KonaClaw needs macOS $MIN_MACOS_MAJOR.$MIN_MACOS_MINOR or newer, and this Mac has macOS $macos. Update macOS in System Settings > General > Software Update, then run this again."
+	fi
 
 	local set_up=0
 	[ -n "$(env_model)" ] && set_up=1

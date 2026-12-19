@@ -52,7 +52,7 @@ The app is distributed in compiled form and is free for personal, noncommercial 
 | Requirement | Details |
 |---|---|
 | **Mac** | Apple Silicon (M1 or newer). Intel Macs are not supported. |
-| **macOS** | macOS 15 Sequoia or newer. |
+| **macOS** | macOS 26.2 (Tahoe) or newer. |
 | **Memory (RAM)** | 16 GB minimum. More memory lets you run larger, smarter models. |
 | **Disk space** | About 4 GB for the app, plus the models you choose. The installer shows the total before it downloads anything. |
 | **Internet** | Needed to install and update, and for web search. Chatting with your local model runs offline. |
@@ -93,7 +93,7 @@ That's the only time you need Terminal. After that you use KonaClaw like any oth
 The script does the following, in order. It stops with a plain-English message if
 anything fails, and you can safely run it again.
 
-1. **Checks your Mac.** It confirms Apple Silicon, macOS 15 or newer, your memory and your
+1. **Checks your Mac.** It confirms Apple Silicon, macOS 26.2 or newer, your memory and your
    free disk space. It tells you the total download size up front.
 2. **Downloads KonaClaw.** Every download is checked against a published SHA-256 checksum
    before it's used. The app goes into `~/Applications/KonaClaw.app`.
@@ -751,7 +751,8 @@ Read the message, fix what it names (for example, free up disk space), then run 
 command again. It resumes where it can and never leaves a half-installed app behind.
 
 **"This Mac isn't supported."**
-KonaClaw needs Apple Silicon and macOS 15 or newer. Check **Apple menu → About This Mac**.
+KonaClaw needs Apple Silicon and macOS 26.2 or newer. Check **Apple menu → About This Mac**,
+then update in **System Settings → General → Software Update**.
 
 **The model download is taking a long time.**
 Large models, especially Qwen4, are tens of gigabytes. Let it run. If it stops, run the
