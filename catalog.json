@@ -92,6 +92,7 @@
       "revision": "b2ba2a33a33b9885ec2795ad418bcf54735499d1",
       "size_bytes": 35221029692,
       "min_ram_gb": 64,
+      "ssd_table_min_ram_gb": 48,
       "recommended": true,
       "optimized": false,
       "capabilities": [

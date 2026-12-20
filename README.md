@@ -121,13 +121,19 @@ models)", and one is marked **recommended** for your Mac.
 |---|---|---|
 | 16 GB | Gemma 4 E4B (small, fast) | Qwen3-VL 4B (reads images) |
 | 24 GB or more | Gemma 4 12B (balanced) | Qwen3-VL 8B (reads images) |
-| 48 GB or more | Gemma 4 26B-A4B (smart and quick) | Qwen3-VL 8B |
+| 48 GB or more | Qwen4 35B-A3B 4-bit (smart, fast), part of it kept on the SSD | Qwen3-VL 8B |
 | 64 GB or more | Qwen4 35B-A3B 4-bit (smart, fast) | Qwen3-VL 8B |
 | 96 GB or more | Qwen4 35B-A3B 8-bit (smartest) | Qwen3-VL 8B |
 
 The list also shows the smaller models that fit, so you can pick a lighter one if you
-prefer. The Qwen4 4-bit model is offered from 64 GB, not 48 GB, so that long chats, the
-vision model and your other apps still have memory to spare.
+prefer. On a Mac with 48 to 63 GB, Gemma 4 26B-A4B (smart and quick) is offered too.
+
+- **Qwen4 on a 48 GB Mac.** About a third of the Qwen4 4-bit model is a large lookup
+  table. On a Mac with less than 64 GB, the installer sets KonaClaw to keep that table on
+  your SSD and read it from there, instead of holding all of it in memory. The model then
+  uses about 22 GB of memory instead of about 35 GB, which leaves room for long chats and
+  your other apps. You don't need to do anything. The menu marks it with "keeps part of
+  the model on the SSD to fit this Mac".
 
 - **The memory model.** Every install also downloads a small **memory model** (an embedding
   model). Kona's memory and notebooks need it.
